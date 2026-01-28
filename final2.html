@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Banana Disease Detector</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #2E7D32 0%, #4CAF50 100%);
+            min-height: 100vh;
+            padding: 15px;
+        }
+        
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            padding: 20px;
+            max-height: 95vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        header {
+            text-align: center;
+            padding: 15px 0;
+            border-bottom: 2px solid #f0f0f0;
+            margin-bottom: 20px;
+            flex-shrink: 0;
+        }
+        
+        h1 {
+            color: #2E7D32;
+            margin-bottom: 8px;
+            font-size: 24px;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .main-content {
+            display: flex;
+            gap: 20px;
+            flex: 1;
+            overflow: hidden;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+        }
+        
+        .upload-section {
+            flex: 1;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+        
+        .results-section {
+            flex: 1;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+        
+        .section-title {
+            color: #2E7D32;
+            margin-bottom: 15px;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        /* UPLOAD AREA - TRANSFORMS WHEN IMAGE IS SELECTED */
+        .upload-area {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            flex-shrink: 0;
+        }
+        
+        .drop-area {
+            border: 3px dashed #4CAF50;
+            border-radius: 8px;
+            padding: 25px 15px;
+            text-align: center;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+        
+        .drop-area:hover {
+            background: #f0f9f0;
+            border-color: #2E7D32;
+        }
+        
+        .drop-area i {
+            font-size: 36px;
+            color: #4CAF50;
+            margin-bottom: 10px;
+        }
+        
+        .image-selected {
+            border: 2px solid #4CAF50;
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .image-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .image-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .image-preview-small {
+            width: 40px;
+            height: 40px;
+            border-radius: 6px;
+            object-fit: cover;
+            border: 1px solid #ddd;
+        }
+        
+        .image-name {
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+        
+        .remove-image {
+            background: #ffebee;
+            color: #d32f2f;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .remove-image:hover {
+            background: #ffcdd2;
+        }
+        
+        .image-preview-large {
+            width: 100%;
+            height: 150px;
+            border-radius: 6px;
+            object-fit: cover;
+            display: none;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+        
+        /* BUTTONS */
+        button {
+            background: linear-gradient(to right, #4CAF50, #2E7D32);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            transition: all 0.3s;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
+        }
+        
+        button:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .analyze-btn {
+            margin-top: 10px;
+        }
+        
+        /* DISEASE TAGS */
+        .disease-tags-container {
+            margin-top: 15px;
+            flex-shrink: 0;
+        }
+        
+        .disease-tags-title {
+            color: #2E7D32;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        
+        .disease-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            max-height: 80px;
+            overflow-y: auto;
+            padding: 5px;
+        }
+        
+        .disease-tag {
+            background: #E8F5E9;
+            color: #2E7D32;
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            border: 1px solid #C8E6C9;
+            white-space: nowrap;
+        }
+        
+        /* LOADING */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            flex-shrink: 0;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #4CAF50;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* RESULTS */
+        .results-content {
+            flex: 1;
+            overflow-y: auto;
+            min-height: 0;
+        }
+        
+        .results-placeholder {
+            text-align: center;
+            padding: 40px 15px;
+            color: #888;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .disease-info {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            display: none;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+            overflow-y: auto;
+            max-height: 100%;
+        }
+        
+        .disease-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        
+        .disease-name {
+            color: #2E7D32;
+            font-size: 20px;
+            font-weight: bold;
+        }
+        
+        .confidence-badge {
+            background: #4CAF50;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        
+        .info-grid {
+            display: grid;
+            gap: 12px;
+            margin-top: 15px;
+        }
+        
+        .info-card {
+            background: #F8F9FA;
+            padding: 12px;
+            border-radius: 6px;
+            border-left: 3px solid #4CAF50;
+        }
+        
+        .info-title {
+            color: #2E7D32;
+            font-weight: 600;
+            margin-bottom: 6px;
+            font-size: 14px;
+        }
+        
+        .info-content {
+            color: #555;
+            font-size: 13px;
+            line-height: 1.4;
+        }
+        
+        .severity {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-right: 8px;
+        }
+        
+        .severity-high {
+            background: #FFEBEE;
+            color: #D32F2F;
+        }
+        
+        .severity-medium {
+            background: #FFF3E0;
+            color: #F57C00;
+        }
+        
+        .severity-low {
+            background: #E8F5E9;
+            color: #2E7D32;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background: #E0E0E0;
+            border-radius: 4px;
+            margin: 8px 0;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(to right, #4CAF50, #2E7D32);
+            border-radius: 4px;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .alert {
+            padding: 12px;
+            background: #FFF3E0;
+            border: 1px solid #FFB74D;
+            border-radius: 6px;
+            margin: 12px 0;
+            color: #E65100;
+            font-size: 13px;
+        }
+        
+        .prediction-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .prediction-item:last-child {
+            border-bottom: none;
+        }
+        
+        .prediction-name {
+            flex: 1;
+            font-size: 13px;
+        }
+        
+        .prediction-bar {
+            flex: 2;
+            margin: 0 10px;
+        }
+        
+        .prediction-percent {
+            width: 40px;
+            text-align: right;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        
+        footer {
+            text-align: center;
+            padding-top: 15px;
+            border-top: 2px solid #f0f0f0;
+            color: #666;
+            font-size: 13px;
+            flex-shrink: 0;
+            margin-top: 15px;
+        }
+        
+        .tips {
+            margin-top: 15px;
+            padding: 12px;
+            background: #F8F9FA;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+        
+        .tips-title {
+            font-weight: bold;
+            color: #2E7D32;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .tips-list {
+            color: #666;
+            line-height: 1.5;
+            padding-left: 20px;
+        }
+        
+        .tips-list li {
+            margin-bottom: 4px;
+        }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 3px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 3px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+        
+        input[type="file"] {
+            display: none;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Banana Disease Detection System</h1>
+            <p class="subtitle">AI-powered detection of viral and fungal banana diseases </p>
+        </header>
+        
+        <div class="main-content">
+            <!-- Upload Section -->
+            <div class="upload-section">
+                <h2 class="section-title"><i class="fas fa-cloud-upload-alt"></i> Upload Image</h2>
+                
+                <div class="upload-area">
+                    <!-- Original upload area -->
+                    <div class="drop-area" id="dropArea">
+                        <i class="fas fa-leaf"></i>
+                        <p style="font-size: 16px; margin: 8px 0; color: #333;">Drag & drop image here</p>
+                        <p style="color: #666; margin: 8px 0; font-size: 13px;">or</p>
+                        <input type="file" id="fileInput" accept="image/*">
+                        <button type="button" id="chooseFileBtn">
+                            <i class="fas fa-folder-open"></i> Choose Image File
+                        </button>
+                    </div>
+                    
+                    <!-- Compact image preview (replaces upload area) -->
+                    <div class="image-selected" id="imageSelected">
+                        <div class="image-header">
+                            <div class="image-info">
+                                <img id="imagePreviewSmall" alt="Preview" class="image-preview-small">
+                                <span id="imageName" class="image-name">Image.jpg</span>
+                            </div>
+                            <button class="remove-image" onclick="removeImage()">
+                                <i class="fas fa-times"></i> Remove
+                            </button>
+                        </div>
+                        <img id="imagePreviewLarge" alt="Preview" class="image-preview-large">
+                    </div>
+                    
+                    <!-- Analyze button - always visible -->
+                    <button id="analyzeBtn" class="analyze-btn" onclick="analyzeImage()" disabled>
+                        <i class="fas fa-search"></i> Analyze with AI Model
+                    </button>
+                </div>
+                
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p style="font-size: 14px; color: #666; margin-top: 8px;">Analyzing image...</p>
+                </div>
+                
+                <!-- <div class="disease-tags-container">
+                    <div class="disease-tags-title">Detectable Diseases:</div>
+                    <div class="disease-tags">
+                        <span class="disease-tag"><i class="fas fa-fungus"></i> Anthracnose</span>
+                        <span class="disease-tag"><i class="fas fa-virus"></i> BBTV</span>
+                        <span class="disease-tag"><i class="fas fa-virus"></i> Mosaic</span>
+                        <span class="disease-tag"><i class="fas fa-bacteria"></i> Xanthomonas</span>
+                        <span class="disease-tag"><i class="fas fa-fungus"></i> Sigatoka</span>
+                        <span class="disease-tag"><i class="fas fa-fungus"></i> Cigar Rot</span>
+                        <span class="disease-tag"><i class="fas fa-fungus"></i> Cordana</span>
+                        <span class="disease-tag"><i class="fas fa-fungus"></i> Panama</span>
+                        <span class="disease-tag"><i class="fas fa-fungus"></i> Rhizome Rot</span>
+                        <span class="disease-tag"><i class="fas fa-leaf"></i> Healthy</span>
+                    </div>
+                </div> -->
+                
+                <!-- <div class="tips">
+                    <div class="tips-title"><i class="fas fa-lightbulb"></i> Tips for best results:</div>
+                    <ul class="tips-list">
+                        <li>Take photo in good lighting</li>
+                        <li>Focus on affected area</li>
+                        <li>Include entire leaf if possible</li>
+                    </ul>
+                </div> -->
+            </div>
+            
+            <!-- Results Section -->
+            <div class="results-section">
+                <h2 class="section-title"><i class="fas fa-clipboard-check"></i> Detection Results</h2>
+                
+                <div class="results-content">
+                    <div id="resultsPlaceholder" class="results-placeholder">
+                        <i class="fas fa-microscope" style="font-size: 48px; color: #4CAF50; margin-bottom: 15px;"></i>
+                        <h3 style="color: #666; margin-bottom: 10px; font-size: 16px;">Ready for Analysis</h3>
+                        <p style="font-size: 13px;">Upload a clear photo begin AI-powered disease detection.</p>
+                    </div>
+                    
+                    <div id="diseaseInfo" class="disease-info"></div>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p><strong>Banana Disease Detection System</strong> | Powered by ASUDEV </p>
+        </footer>
+    </div>
+
+    <!-- Teachable Machine Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@latest/dist/teachablemachine-image.min.js"></script>
+
+    <script>
+        // =============================================
+        // CONFIGURATION
+        // =============================================
+        const MODEL_URL = "./my_model/"; // Path to your model folder
+        
+        // Disease database
+        const diseases = {
+            "Anthracnose": {
+                type: "Fungal",
+                symptoms: "Dark, sunken lesions on fruit; pink spore masses in moist conditions; fruit rot during storage",
+                cause: "Colletotrichum musae (fungus)",
+                transmission: "Spores spread by rain splash, wind, and contaminated tools",
+                management: "Apply fungicides pre-harvest; practice good field sanitation; harvest at proper maturity",
+                severity: "medium"
+            },
+            "BBTV": {
+                type: "Viral",
+                symptoms: "Dark green streaks on leaves; narrow, upright leaves; stunted 'bunchy top' appearance",
+                cause: "Banana Bunchy Top Virus",
+                transmission: "Banana aphid (Pentalonia nigronervosa)",
+                management: "Use virus-free planting material; destroy infected plants; control aphids",
+                severity: "high"
+            },
+            "Banana Mosaic": {
+                type: "Viral",
+                symptoms: "Light green mosaic patterns; yellow streaks and spots; leaf distortion",
+                cause: "Cucumber Mosaic Virus (CMV)",
+                transmission: "Aphid vectors and mechanical transmission",
+                management: "Use virus-free planting material; rogue infected plants; control aphids",
+                severity: "medium"
+            },
+            "Banana Xanthomonas Wilt": {
+                type: "Bacterial",
+                symptoms: "Yellowing and wilting of leaves; bacterial ooze; premature fruit ripening",
+                cause: "Xanthomonas campestris pv. musacearum",
+                transmission: "Insect vectors, contaminated tools, infected planting material",
+                management: "Remove infected plants; disinfect tools; use clean planting material",
+                severity: "high"
+            },
+            "Black Sigatoka": {
+                type: "Fungal",
+                symptoms: "Small brown streaks; elliptical spots with dark centers; yellow halos; leaf necrosis",
+                cause: "Pseudocercospora fijiensis",
+                transmission: "Wind-dispersed spores; rain splash; high humidity",
+                management: "Regular fungicide applications; improve air circulation; remove infected leaves",
+                severity: "high"
+            },
+            "Cigar End Rot": {
+                type: "Fungal",
+                symptoms: "Darkening and shriveling of flower remains; dry rot extending from flower end",
+                cause: "Verticillium theobromae / Trachysphaera fructigena",
+                transmission: "Fungal spores in environment; infected flower debris",
+                management: "Remove flower remains; improve air circulation; fungicide sprays",
+                severity: "low"
+            },
+            "Cordana Leaf Spot": {
+                type: "Fungal",
+                symptoms: "Large oval spots with dark brown margins; light tan centers; older leaves affected",
+                cause: "Cordana musae",
+                transmission: "Wind and rain-spread spores; infected plant debris",
+                management: "Remove infected leaves; improve air circulation; avoid overhead irrigation",
+                severity: "low"
+            },
+            "Panama Disease": {
+                type: "Fungal",
+                symptoms: "Yellowing of older leaves; vascular discoloration; wilting and plant collapse",
+                cause: "Fusarium oxysporum f. sp. cubense",
+                transmission: "Soil-borne; contaminated planting material; infected water",
+                management: "Use resistant varieties; practice crop rotation; destroy infected plants",
+                severity: "high"
+            },
+            "Rhizome Rot": {
+                type: "Fungal/Bacterial",
+                symptoms: "Soft rotting of rhizome; foul odor; yellowing and wilting of leaves",
+                cause: "Erwinia spp. / Fusarium spp.",
+                transmission: "Contaminated soil; infected planting material; waterlogging",
+                management: "Use disease-free planting material; improve drainage; practice crop rotation",
+                severity: "medium"
+            },
+            "Healthy": {
+                type: "None",
+                symptoms: "Normal green coloration; uniform leaf development; no spots or discolorations",
+                cause: "No disease",
+                transmission: "N/A",
+                management: "Continue regular monitoring; maintain proper irrigation and nutrition",
+                severity: "low"
+            }
+        };
+
+        // =============================================
+        // DOM Elements
+        // =============================================
+        const dropArea = document.getElementById('dropArea');
+        const fileInput = document.getElementById('fileInput');
+        const chooseFileBtn = document.getElementById('chooseFileBtn');
+        const imageSelected = document.getElementById('imageSelected');
+        const imagePreviewSmall = document.getElementById('imagePreviewSmall');
+        const imagePreviewLarge = document.getElementById('imagePreviewLarge');
+        const imageName = document.getElementById('imageName');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const loading = document.getElementById('loading');
+        const resultsPlaceholder = document.getElementById('resultsPlaceholder');
+        const diseaseInfo = document.getElementById('diseaseInfo');
+
+        // =============================================
+        // Global Variables
+        // =============================================
+        let model = null;
+        let maxPredictions = 0;
+        let currentImageUrl = null;
+
+        // =============================================
+        // Initialize Application
+        // =============================================
+        async function init() {
+            console.log("Initializing Banana Disease Detector...");
+            
+            // Setup event listeners
+            fileInput.addEventListener('change', handleFileSelect);
+            chooseFileBtn.addEventListener('click', () => fileInput.click());
+            dropArea.addEventListener('dragover', handleDragOver);
+            dropArea.addEventListener('dragleave', handleDragLeave);
+            dropArea.addEventListener('drop', handleDrop);
+            
+            // Load the Teachable Machine model
+            await loadModel();
+            
+            console.log("Application ready!");
+        }
+
+        // =============================================
+        // Load Teachable Machine Model
+        // =============================================
+        async function loadModel() {
+            try {
+                console.log("Loading Teachable Machine model from:", MODEL_URL);
+                
+                const modelURL = MODEL_URL + "model.json";
+                const metadataURL = MODEL_URL + "metadata.json";
+                
+                model = await tmImage.load(modelURL, metadataURL);
+                maxPredictions = model.getTotalClasses();
+                
+                console.log(`✅ Model loaded successfully! Classes: ${maxPredictions}`);
+                
+                // Show model status
+                const diseaseTags = document.querySelector('.disease-tags');
+                diseaseTags.innerHTML += 
+                    `<div class="alert" style="margin-top: 10px; background: #E8F5E9; border-color: #4CAF50; color: #2E7D32;">
+                        <i class="fas fa-check-circle"></i> AI Model ready
+                    </div>`;
+                
+            } catch (error) {
+                console.error("❌ Error loading Teachable Machine model:", error);
+                
+                const diseaseTags = document.querySelector('.disease-tags');
+                diseaseTags.innerHTML += 
+                    `<div class="alert" style="margin-top: 10px;">
+                        <i class="fas fa-exclamation-triangle"></i> Model not loaded
+                    </div>`;
+            }
+        }
+
+        // =============================================
+        // File Upload Handling
+        // =============================================
+        function handleFileSelect(e) {
+            const file = e.target.files[0];
+            processFile(file);
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            dropArea.style.background = '#f0f9f0';
+            dropArea.style.borderColor = '#2E7D32';
+        }
+
+        function handleDragLeave() {
+            dropArea.style.background = 'white';
+            dropArea.style.borderColor = '#4CAF50';
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            handleDragLeave();
+            
+            const file = e.dataTransfer.files[0];
+            processFile(file);
+        }
+
+        function processFile(file) {
+            if (!file) return;
+            
+            if (!file.type.match('image.*')) {
+                alert('Please upload an image file (JPG, PNG, etc.)');
+                return;
+            }
+            
+            // Clean up previous image URL if exists
+            if (currentImageUrl) {
+                URL.revokeObjectURL(currentImageUrl);
+            }
+            
+            currentImageUrl = URL.createObjectURL(file);
+            
+            // Update preview images
+            imagePreviewSmall.src = currentImageUrl;
+            imagePreviewLarge.src = currentImageUrl;
+            imageName.textContent = file.name.length > 20 ? file.name.substring(0, 20) + '...' : file.name;
+            
+            // Switch from upload area to compact preview
+            dropArea.style.display = 'none';
+            imageSelected.style.display = 'flex';
+            imagePreviewLarge.style.display = 'block';
+            
+            // Enable analyze button
+            analyzeBtn.disabled = false;
+            
+            // Reset results
+            resultsPlaceholder.style.display = 'none';
+            diseaseInfo.style.display = 'none';
+            diseaseInfo.innerHTML = '';
+        }
+
+        // =============================================
+        // Remove Image Function
+        // =============================================
+        function removeImage() {
+            // Clean up image URL
+            if (currentImageUrl) {
+                URL.revokeObjectURL(currentImageUrl);
+                currentImageUrl = null;
+            }
+            
+            // Reset to upload area
+            imageSelected.style.display = 'none';
+            dropArea.style.display = 'block';
+            
+            // Disable analyze button
+            analyzeBtn.disabled = true;
+            
+            // Clear file input
+            fileInput.value = '';
+            
+            // Show placeholder results
+            resultsPlaceholder.style.display = 'flex';
+            diseaseInfo.style.display = 'none';
+        }
+
+        // =============================================
+        // MAIN ANALYSIS FUNCTION
+        // =============================================
+        async function analyzeImage() {
+            if (!model) {
+                alert("AI model not loaded. Please check the console for errors.");
+                return;
+            }
+            
+            if (!currentImageUrl) {
+                alert("Please select an image first.");
+                return;
+            }
+            
+            // Show loading animation
+            analyzeBtn.disabled = true;
+            loading.style.display = 'block';
+            
+            try {
+                // Create a new image element for analysis
+                const analysisImage = new Image();
+                analysisImage.src = currentImageUrl;
+                
+                // Wait for image to load
+                await new Promise((resolve, reject) => {
+                    analysisImage.onload = resolve;
+                    analysisImage.onerror = reject;
+                });
+                
+                // Use Teachable Machine model for prediction
+                const predictions = await model.predict(analysisImage);
+                
+                // Process the predictions
+                processPredictions(predictions);
+                
+                // Hide loading
+                loading.style.display = 'none';
+                analyzeBtn.disabled = false;
+                
+            } catch (error) {
+                console.error("Prediction error:", error);
+                alert("Error during AI analysis: " + error.message);
+                
+                loading.style.display = 'none';
+                analyzeBtn.disabled = false;
+            }
+        }
+
+        // =============================================
+        // Process Teachable Machine Predictions
+        // =============================================
+        function processPredictions(predictions) {
+            // Sort predictions by probability (highest first)
+            predictions.sort((a, b) => b.probability - a.probability);
+            
+            // Get top prediction
+            const topPrediction = predictions[0];
+            
+            // Map the class name to our disease database
+            const diseaseName = mapClassNameToDisease(topPrediction.className);
+            const disease = diseases[diseaseName] || diseases["Healthy"];
+            
+            // Add confidence to disease object for display
+            disease.confidence = Math.round(topPrediction.probability * 100);
+            
+            // Display the results
+            displayResults(diseaseName, disease, predictions);
+        }
+
+        function mapClassNameToDisease(className) {
+            // Clean the class name
+            const cleanName = className.toLowerCase().trim();
+            
+            // Map common variations to our disease names
+            const mappings = {
+                'anthracnose': 'Anthracnose',
+                'bbtv': 'BBTV',
+                'banana bunchy top': 'BBTV',
+                'bunchy top': 'BBTV',
+                'mosaic': 'Banana Mosaic',
+                'banana mosaic': 'Banana Mosaic',
+                'xanthomonas': 'Banana Xanthomonas Wilt',
+                'xanthomonas wilt': 'Banana Xanthomonas Wilt',
+                'sigatoka': 'Black Sigatoka',
+                'black sigatoka': 'Black Sigatoka',
+                'cigar': 'Cigar End Rot',
+                'cigar end': 'Cigar End Rot',
+                'cordana': 'Cordana Leaf Spot',
+                'leaf spot': 'Cordana Leaf Spot',
+                'panama': 'Panama Disease',
+                'panama disease': 'Panama Disease',
+                'fusarium': 'Panama Disease',
+                'rhizome': 'Rhizome Rot',
+                'rhizome rot': 'Rhizome Rot',
+                'root rot': 'Rhizome Rot',
+                'healthy': 'Healthy'
+            };
+            
+            // Try to find a match
+            for (const [key, value] of Object.entries(mappings)) {
+                if (cleanName.includes(key)) {
+                    return value;
+                }
+            }
+            
+            // Default to Healthy if no match found
+            return 'Healthy';
+        }
+
+        // =============================================
+        // Display Results
+        // =============================================
+        function displayResults(diseaseName, diseaseData, predictions) {
+            // Hide placeholder
+            resultsPlaceholder.style.display = 'none';
+            
+            // Create confidence badge
+            const confidenceBadge = `<span class="confidence-badge">${diseaseData.confidence}% confident</span>`;
+            
+            // Create severity badge
+            let severityBadge = '';
+            if (diseaseData.severity === 'high') {
+                severityBadge = '<span class="severity severity-high">High Severity</span>';
+            } else if (diseaseData.severity === 'medium') {
+                severityBadge = '<span class="severity severity-medium">Medium Severity</span>';
+            } else {
+                severityBadge = '<span class="severity severity-low">Low Severity</span>';
+            }
+            
+            // Create prediction list
+            let predictionList = '<div style="margin-top: 15px;"><strong>All Predictions:</strong></div>';
+            predictions.forEach((pred, index) => {
+                const predDisease = mapClassNameToDisease(pred.className);
+                const confidence = Math.round(pred.probability * 100);
+                predictionList += `
+                    <div class="prediction-item">
+                        <span class="prediction-name">${predDisease}</span>
+                        <div class="prediction-bar">
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: ${confidence}%"></div>
+                            </div>
+                        </div>
+                        <span class="prediction-percent">${confidence}%</span>
+                    </div>
+                `;
+            });
+            
+            // Build the disease info display
+            diseaseInfo.innerHTML = `
+                <div class="disease-header">
+                    <h3 class="disease-name">${diseaseName}</h3>
+                    ${confidenceBadge}
+                </div>
+                
+                <div style="margin-bottom: 12px;">
+                    ${severityBadge}
+                    <span style="color: #666; font-size: 13px;">• ${diseaseData.type} Disease</span>
+                </div>
+                
+                <div class="info-grid">
+                    <div class="info-card">
+                        <div class="info-title"><i class="fas fa-stethoscope"></i> Symptoms</div>
+                        <div class="info-content">${diseaseData.symptoms}</div>
+                    </div>
+                    
+                    <div class="info-card">
+                        <div class="info-title"><i class="fas fa-bug"></i> Cause</div>
+                        <div class="info-content">${diseaseData.cause}</div>
+                    </div>
+                    
+                    <div class="info-card">
+                        <div class="info-title"><i class="fas fa-exchange-alt"></i> Transmission</div>
+                        <div class="info-content">${diseaseData.transmission}</div>
+                    </div>
+                    
+                    <div class="info-card">
+                        <div class="info-title"><i class="fas fa-tools"></i> Management</div>
+                        <div class="info-content">${diseaseData.management}</div>
+                    </div>
+                </div>
+                
+                ${predictionList}
+            `;
+            
+            diseaseInfo.style.display = 'block';
+            
+            // Animate progress bars
+            setTimeout(() => {
+                document.querySelectorAll('.progress-fill').forEach((bar, index) => {
+                    const width = Math.round(predictions[index].probability * 100);
+                    bar.style.width = width + '%';
+                });
+            }, 100);
+        }
+
+        // =============================================
+        // Initialize on Page Load
+        // =============================================
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
